@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lirik Otomatis ala Terminal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .terminal-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .terminal-header {
+            background-color: #21262d;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+        .buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .btn-red { background-color: #ff5f56; }
+        .btn-yellow { background-color: #ffbd2e; }
+        .btn-green { background-color: #27c93f; }
+        .title {
+            margin-left: 20px;
+            font-size: 13px;
+            color: #8b949e;
+        }
+        .terminal-body {
+            padding: 20px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .line {
+            margin-bottom: 8px;
+            min-height: 24px;
+        }
+        /* Variasi Warna Teks ala Terminal */
+        .color-1 { color: #58a6ff; } /* Biru */
+        .color-2 { color: #79c0ff; } /* Biru Muda */
+        .color-3 { color: #ff7b72; } /* Merah Muda */
+        .color-4 { color: #d2a8ff; } /* Ungu */
+
+        .start-btn {
+            margin-top: 20px;
+            background-color: #238636;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .start-btn:hover {
+            background-color: #2ea44f;
+        }
+        .start-btn:disabled {
+            background-color: #21262d;
+            color: #8b949e;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-box">
+        <div class="terminal-header">
+            <div class="buttons">
+                <div class="btn btn-red"></div>
+                <div class="btn btn-yellow"></div>
+                <div class="btn btn-green"></div>
+            </div>
+            <div class="title">bash — lirik_project.sh</div>
+        </div>
+        <div class="terminal-body" id="terminal">
+            <!-- Tempat lirik muncul -->
+            <div class="line" style="color: #8b949e;">[Sistem]: Klik tombol di bawah untuk memulai musik & lirik...</div>
+        </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">Mulai Lirik</button>
+
+    <script>
+        // Data Lirik sesuai dengan lagu di video
+        const lyrics = [
+            "Temanku semua pada jahat tante",
+            "Aku lagi susah mereka gak ada",
+            "Coba kalo lagi jayaaa",
+            "Aku dipuja puja tante",
+            "Sudah terbiasa terjadi tante",
+            "Teman datang ketika lagi butuh saja",
+            "Coba kalo lagi susahhh",
+            "Mereka semua menghilaaaaaanggg... TANTEEEEE!"
+        ];
+
+        const terminal = document.getElementById('terminal');
+        const startBtn = document.getElementById('startBtn');
+
+        // Fungsi untuk efek mengetik per karakter
+        function typeWriter(text, element, speed = 80) {
+            return new Promise((resolve) => {
+                let i = 0;
+                function type() {
+                    if (i < text.length) {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                        // Otomatis scroll ke bawah terminal saat teks bertambah
+                        terminal.scrollTop = terminal.scrollHeight;
+                        setTimeout(type, speed);
+                    } else {
+                        resolve();
+                    }
+                }
+                type();
+            });
+        }
+
+        // Fungsi utama menjalankan jalannya lirik
+        async function startLyrics() {
+            startBtn.disabled = true;
+            terminal.innerHTML = ''; // Kosongkan terminal
+
+            for (let i = 0; i < lyrics.length; i++) {
+                // Membuat elemen baris baru
+                const lineElement = document.createElement('div');
+                lineElement.className = `line color-${(i % 4) + 1}`; // Ganti warna tiap baris
+                terminal.appendChild(lineElement);
+
+                // Jalankan efek mengetik untuk baris ini
+                await typeWriter(lyrics[i], lineElement, 70);
+
+                // Beri jeda antar baris kalimat (misal 1.2 detik sebelum baris berikutnya)
+                await new Promise(resolve => setTimeout(resolve, 1200));
+            }
+
+            // Garis penutup tanda selesai
+            const endElement = document.createElement('div');
+            endElement.className = 'line';
+            endElement.style.color = '#ff7b72';
+            endElement.style.fontWeight = 'bold';
+            terminal.appendChild(endElement);
+            await typeWriter("=== TAMAT ===", endElement, 50);
+            
+            startBtn.disabled = false;
+        }
+
+        startBtn.addEventListener('click', startLyrics);
+    </script>
+</body>
+</html>
